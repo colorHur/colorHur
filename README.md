@@ -1,95 +1,37 @@
-# Hi, 我是华腾 👋
+# 你好，我是华腾 👋
 
-**哈工大 · 信息与通信工程 · 学术硕士（2026 级 · 2029 届）**
+哈尔滨工业大学 · 2029 届硕士研究生 · 寻找**具身智能算法与部署实习**
 
-方向：**具身智能 × 世界模型** —— 可靠视界、长程误差累积、感知-通信-决策一体化
-求职目标：**2029 届 AI 算法岗**（具身智能 / 世界模型）
+我在 Franka FR3 上做视觉语言动作模型（VLA）部署，也研究扩散策略与世界模型。最近关注一个具体问题：当策略推理跨过多个控制周期时，怎样让机器人持续收到动作，同时保留模型对图像和指令变化的响应？
 
----
+## [Franka FR3 × π0.5](https://github.com/colorHur/fr3-pi05-deployment-lab)
 
-## 🎯 我在做什么
+用 Quest 3 采集示教，经 ROS 2 和 LeRobot v3 接入 OpenPI。FR3 上层控制以 **24 Hz** 分发目标，每个周期约 41.67 ms。
 
-- 🧠 **科研**：世界模型在什么条件下不可信 —— 把"rollout 到第几步失准"做成可测量的口径（`H*`），
-  并给出它在通信受限场景下的决策含义。
-- 🤖 **工程**：机器人策略学习 —— 行为克隆 vs 动作扩散的配对对照实验（Panda Lift，RGB 输入）。
-- 🔧 **工具**：一套带 203 个测试和 CI 的 PyTorch 训练骨架，目标是"能被 pip 装、能被别人复跑"。
-- 📖 **精读**：π0.5 / Diffusion Policy / JEPA 系列的部署链路与源码。
+[真机遥操作视频](https://github.com/colorHur/fr3-pi05-deployment-lab/blob/main/media/quest-teleop.mp4) · [部署架构](https://github.com/colorHur/fr3-pi05-deployment-lab/blob/main/architecture.md) · [跨视频实验](https://github.com/colorHur/fr3-pi05-deployment-lab/tree/main/experiments/pi05/response_transfer) · [中文原理讲义](https://github.com/colorHur/fr3-pi05-deployment-lab/blob/main/experiments/pi05/response_transfer/study/讲义.md)
 
-一句话概括：**我做的不是"训练一个模型"，而是"证明这个模型在什么条件下可以用"。**
+| 问题 | 实验结果 |
+|---|---|
+| [两步采样能否拟合十步教师？](https://github.com/colorHur/fr3-pi05-deployment-lab/tree/main/experiments/pi05/visual_trajectory) | 冻结主干，分两段拟合速度读出头。在 48 个留出帧上，相对原生两步，动作 MSE 降低 **75.8%**。 |
+| [换一段视频，视觉差分还有效吗？](https://github.com/colorHur/fr3-pi05-deployment-lab/blob/main/experiments/pi05/response_transfer/README.md) | 两段实拍互换训练与测试，汇总 10 个训练种子。相对逐点蒸馏，Quest → Pen 和 Pen → Quest 的动作 MSE 分别降低 **7.46%** 和 **3.47%**。 |
+| [动作生成能加快多少？](https://github.com/colorHur/fr3-pi05-deployment-lab/blob/main/experiments/pi05/visual_trajectory/results/replay.json) | KV 缓存就绪后，同用 CUDA Graph 重放，动作采样 P50 从十步的 **64.39 ms** 降至两步的 **12.50 ms**。 |
+| [推理期间如何保持动作连续？](https://github.com/colorHur/fr3-pi05-deployment-lab/blob/main/experiments/README.md) | 在 450 ms 固定延迟、32 步动作块的离线测试中，调整预取时机后，最大分发间隔的中位数从 **250 ms** 降至 **42 ms**。 |
 
----
+真机视频展示遥操作示教。蒸馏实验使用公开基座、单目视频与固定状态，衡量学生和教师的一致性。两步学生的实机任务成功率与端到端时延仍待测量。
 
-## 📌 精选仓库
+## 其他项目
 
-| 仓库 | 解决什么问题 | 证据 |
-|---|---|---|
-| [**world-model-lab**](https://github.com/colorHur/world-model-lab) | 学出来的世界模型 rollout 到第几步开始不可信；`H*` 能不能直接当通信发送周期（结论：不能，会过度通信 2.4 倍） | 76 个实验脚本 · 105 张结果图 · X1–X45 编号实验 · 13 条带口径的结论 · 全程 CPU 可跑 |
-| [**robot-diffusion-policy-lab**](https://github.com/colorHur/robot-diffusion-policy-lab) | 动作扩散真的比行为克隆强吗？三维视觉输入下的配对对照，并如实报告"差值不显著" | 3 个训练种子 × 100 个任务 · BC 97.67% vs 扩散 98.78%，差值 95% 区间跨 0 |
-| [**pytorch-training-template**](https://github.com/colorHur/pytorch-training-template) | 一个能直接拿来跑新任务的训练骨架：配置、日志、断点续训、测试 | 203 个测试 · GitHub Actions CI · `pyproject.toml` |
-| [**fr3-pi05-deployment-lab**](https://github.com/colorHur/fr3-pi05-deployment-lab) | FR3 + π0.5 部署链路复现：示教采集 → 数据转换 → 策略服务 → 动作执行 | 架构文档 · 逐节复现教程 · 离线实验记录 |
+| 项目 | 我做了什么 |
+|---|---|
+| [Panda 视觉抓取与精密装配](https://github.com/colorHur/robot-diffusion-policy-lab) | 从 12 条示范学习方孔装配。MuJoCo 中 16 组新组合工况下，扩散策略通过 16 组，动作块行为克隆通过 14 组。 |
+| [世界模型的可靠预测视界](https://github.com/colorHur/world-model-lab) | 研究多步预测误差如何影响通信决策。同一 Pendulum 模型，逐步误差约在第 43 步越过阈值，累积统计约在第 65 步越过阈值。 |
+| [PyTorch 训练模板](https://github.com/colorHur/pytorch-training-template) | 实现混合精度、梯度累积与断点续训，测量不同优化方法对显存峰值的影响。 |
+| [Diffusion LoRA](https://github.com/colorHur/diffusion-lora-lab) | 记录 Stable Diffusion 1.5 的低秩微调实验。 |
 
-> 方法论：**先证明基线有效，再比较优劣。** 上面两个实验仓库里的"不显著""不可直接比较""尚未连真机"都是主动写出来的 —— 结论只在口径内成立。
+## 技术栈
 
-其他仓库：[diffusion-lora-lab](https://github.com/colorHur/diffusion-lora-lab)（SD 1.5 时代的 LoRA 微调实验，保留作对照；当前主流已转向 DiT + Flow Matching）
+- **模型与训练**　Python、PyTorch、Transformers、Diffusers、Flow Matching、策略蒸馏
+- **机器人与仿真**　ROS 2、OpenPI、LeRobot、MuJoCo、robosuite、Gymnasium
+- **部署与推理**　CUDA Graph、KV Cache、BF16、异步动作调度、Linux、Git
 
----
-
-## 🛠 技术栈
-
-**主语言**
-
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-
-**深度学习**
-
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![HuggingFace](https://img.shields.io/badge/HuggingFace-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)
-![Diffusers](https://img.shields.io/badge/Diffusers-7C3AED?style=for-the-badge&logo=github&logoColor=white)
-
-**技能关键词**
-
-`World Model` · `扩散策略 / Flow Matching` · `行为克隆` · `表征学习` · `模型评测` · `PyTorch`
-
-**工程工具**
-
-`Git` · `Linux（云上实例日常）` · `Docker（学习中，尚未独立构建镜像）` · `FastAPI`
-
----
-
-## 📊 提交节奏
-
-![GitHub Streak](https://github-readme-streak-stats.herokuapp.com/?user=colorHur)
-
-每周提交 ≥ 5 次，不连续两天停 —— 这是我给自己定的过程指标，公开在这里，便于自查。
-
----
-
-## 🔥 当前阶段
-
-**已交付**
-
-- [x] `world-model-lab`：13 条结论 + 35 次自证伪，README 重排为对外首页（完整版归档不删）
-- [x] `robot-diffusion-policy-lab`：三维视觉阶段完成训练、独立测试与归档验收
-- [x] `pytorch-training-template`：203 个测试 + CI 跑通
-- [x] `fr3-pi05-deployment-lab`：π0.5 部署链路文档化（未连真机，已在仓库内标注）
-
-**进行中**
-
-- [ ] `world-model-lab` 接入外部基线（DreamerV3 / TD-MPC2），把"自建玩具模型"换成"能对外比较的模型"
-- [ ] Docker 最小闭环：为 training-template 写多阶段 Dockerfile 并推到 Docker Hub
-- [ ] 具身世界模型长程误差累积的对照实验（对接 RxBrain 一类开源基座）
-
-**下一步**
-
-- [ ] 论文：P3 方向草稿推进到可投状态
-- [ ] 一段具身方向的日常实习
-
----
-
-## 📫 联系我
-
-- 💬 欢迎通过 GitHub 私信或 Issues 交流
-
----
-
-*每个仓库、每条结论，都带口径。*
+欢迎在对应项目的 Issues 中交流实验复现、机器人部署和世界模型评测。
