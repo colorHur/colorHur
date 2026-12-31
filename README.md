@@ -2,7 +2,21 @@
 
 哈尔滨工业大学 · 2029 届硕士研究生 · 寻找**具身智能算法与部署实习**
 
-我在 Franka FR3 上做视觉语言动作模型（VLA）部署，也研究扩散策略与世界模型。最近关注一个具体问题：当策略推理跨过多个控制周期时，怎样让机器人持续收到动作，同时保留模型对图像和指令变化的响应？
+我在 Franka FR3 真机上部署视觉语言动作模型，在 Panda 仿真中研究机器人如何从操作失败中恢复。两个项目都关注执行中的反馈。模型还在推理时，机械臂怎样保持动作连续？夹爪抓空后，机器人又该根据什么改变计划？
+
+[机械臂技能规划与恢复](https://github.com/colorHur/robot-diffusion-policy-lab) · [π0.5 真机部署](https://github.com/colorHur/fr3-pi05-deployment-lab) · [世界模型与决策](https://github.com/colorHur/world-model-lab)
+
+## [Panda RUA Lab｜技能规划与故障恢复](https://github.com/colorHur/robot-diffusion-policy-lab)
+
+在 MuJoCo 和 robosuite 中，我用 Python 把抓取、侧推、重试和停止封装成四个技能。方孔件掉落时，Qwen3-0.6B 根据工件位置、上一动作和执行回执选择技能。控制器检查定位是否过期、路径是否可行，再执行动作。
+
+| 机器人遇到的问题 | 我做的改动与仿真结果 |
+|---|---|
+| [第一次重抓又抓空了](https://github.com/colorHur/robot-diffusion-policy-lab/tree/main/recovery-rua) | 作废旧抓取点，让机械臂回撤，用连续四帧双目图像重新定位。36 次掉件中，20 秒内恢复率从 **52.8% 升至 86.1%**。换成具备同样技能的固定规则也达到 86.1%。 |
+| [工具选择结果来得太晚](https://github.com/colorHur/robot-diffusion-policy-lab/tree/main/recovery-rtc) | 将技能推理与回撤并行，执行前过滤过期指令。请求延迟下限为 600 ms 时，24 次掉件的恢复率从 **41.7% 升至 79.2%**。 |
+| [分拣时夹爪报警，是否值得重抓？](https://github.com/colorHur/robot-diffusion-policy-lab/tree/main/recovery-belief) | 用 0.45 秒闭爪探测和贝叶斯滤波更新故障概率，再选择重抓、复位或求助。48 个任务中，发生空抓的任务占比从 **31.3% 降至 12.5%**，两组均按时完成 23 个任务。 |
+
+[装配演示](https://github.com/colorHur/robot-diffusion-policy-lab/blob/main/panda-assembly/media/assembly.mp4) · [技能接口](https://github.com/colorHur/robot-diffusion-policy-lab/blob/main/recovery-rua/skills.py) · [多步规划](https://github.com/colorHur/robot-diffusion-policy-lab/tree/main/recovery-composer) · [自适应复测](https://github.com/colorHur/robot-diffusion-policy-lab/tree/main/recovery-adaptive)
 
 ## [Franka FR3 × π0.5](https://github.com/colorHur/fr3-pi05-deployment-lab)
 
@@ -23,15 +37,15 @@
 
 | 项目 | 我做了什么 |
 |---|---|
-| [Panda 视觉抓取与精密装配](https://github.com/colorHur/robot-diffusion-policy-lab) | 从 12 条示范学习方孔装配。MuJoCo 中 16 组新组合工况下，扩散策略通过 16 组，动作块行为克隆通过 14 组。 |
 | [世界模型的可靠预测视界](https://github.com/colorHur/world-model-lab) | 研究多步预测误差如何影响通信决策。同一 Pendulum 模型，逐步误差约在第 43 步越过阈值，累积统计约在第 65 步越过阈值。 |
 | [PyTorch 训练模板](https://github.com/colorHur/pytorch-training-template) | 实现混合精度、梯度累积与断点续训，测量不同优化方法对显存峰值的影响。 |
 | [Diffusion LoRA](https://github.com/colorHur/diffusion-lora-lab) | 记录 Stable Diffusion 1.5 的低秩微调实验。 |
 
 ## 技术栈
 
-- **模型与训练**　Python、PyTorch、Transformers、Diffusers、Flow Matching、策略蒸馏
+- **模型与训练**　Python、PyTorch、Transformers、Diffusers、Flow Matching、Diffusion Policy、策略蒸馏
+- **智能体与规划**　Qwen3、语法约束解码、技能调用、空间记忆、贝叶斯滤波、在线重规划
 - **机器人与仿真**　ROS 2、OpenPI、LeRobot、MuJoCo、robosuite、Gymnasium
 - **部署与推理**　CUDA Graph、KV Cache、BF16、异步动作调度、Linux、Git
 
-欢迎在对应项目的 Issues 中交流实验复现、机器人部署和世界模型评测。
+欢迎在对应项目的 Issues 中交流实验复现、机器人部署、故障恢复和世界模型评测。
