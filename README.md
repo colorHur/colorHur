@@ -4,19 +4,19 @@
 
 我在 Franka FR3 真机上部署视觉语言动作模型，在 Panda 仿真中研究机器人如何从操作失败中恢复。两个项目都关注执行中的反馈。模型还在推理时，机械臂怎样保持动作连续？夹爪抓空后，机器人又该根据什么改变计划？
 
-[机械臂技能规划与恢复](https://github.com/colorHur/robot-diffusion-policy-lab) · [π0.5 真机部署](https://github.com/colorHur/fr3-pi05-deployment-lab) · [世界模型与决策](https://github.com/colorHur/world-model-lab)
+[机械臂技能规划与恢复](https://github.com/colorHur/panda-rua-lab) · [π0.5 真机部署](https://github.com/colorHur/fr3-pi05-deployment-lab) · [世界模型与决策](https://github.com/colorHur/world-model-lab)
 
-## [Panda RUA Lab｜技能规划与故障恢复](https://github.com/colorHur/robot-diffusion-policy-lab)
+## [Panda RUA Lab｜技能规划与故障恢复](https://github.com/colorHur/panda-rua-lab)
 
 在 MuJoCo 和 robosuite 中，我用 Python 把抓取、侧推、重试和停止封装成四个技能。方孔件掉落时，Qwen3-0.6B 根据工件位置、上一动作和执行回执选择技能。控制器检查定位是否过期、路径是否可行，再执行动作。
 
 | 机器人遇到的问题 | 我做的改动与仿真结果 |
 |---|---|
-| [第一次重抓又抓空了](https://github.com/colorHur/robot-diffusion-policy-lab/tree/main/recovery-rua) | 作废旧抓取点，让机械臂回撤，用连续四帧双目图像重新定位。36 次掉件中，20 秒内恢复率从 **52.8% 升至 86.1%**。换成具备同样技能的固定规则也达到 86.1%。 |
-| [工具选择结果来得太晚](https://github.com/colorHur/robot-diffusion-policy-lab/tree/main/recovery-rtc) | 将技能推理与回撤并行，执行前过滤过期指令。请求延迟下限为 600 ms 时，24 次掉件的恢复率从 **41.7% 升至 79.2%**。 |
-| [分拣时夹爪报警，是否值得重抓？](https://github.com/colorHur/robot-diffusion-policy-lab/tree/main/recovery-belief) | 用 0.45 秒闭爪探测和贝叶斯滤波更新故障概率，再选择重抓、复位或求助。48 个任务中，发生空抓的任务占比从 **31.3% 降至 12.5%**，两组均按时完成 23 个任务。 |
+| [第一次重抓又抓空了](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-rua) | 作废旧抓取点，让机械臂回撤，用连续四帧双目图像重新定位。36 次掉件中，20 秒内恢复率从 **52.8% 升至 86.1%**。换成具备同样技能的固定规则也达到 86.1%。 |
+| [工具选择结果来得太晚](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-rtc) | 将技能推理与回撤并行，执行前过滤过期指令。请求延迟下限为 600 ms 时，24 次掉件的恢复率从 **41.7% 升至 79.2%**。 |
+| [分拣时夹爪报警，是否值得重抓？](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-belief) | 用 0.45 秒闭爪探测和贝叶斯滤波更新故障概率，再选择重抓、复位或求助。48 个任务中，发生空抓的任务占比从 **31.3% 降至 12.5%**，两组均按时完成 23 个任务。 |
 
-[装配演示](https://github.com/colorHur/robot-diffusion-policy-lab/blob/main/panda-assembly/media/assembly.mp4) · [技能接口](https://github.com/colorHur/robot-diffusion-policy-lab/blob/main/recovery-rua/skills.py) · [多步规划](https://github.com/colorHur/robot-diffusion-policy-lab/tree/main/recovery-composer) · [自适应复测](https://github.com/colorHur/robot-diffusion-policy-lab/tree/main/recovery-adaptive)
+[装配演示](https://github.com/colorHur/panda-rua-lab/blob/main/panda-assembly/media/assembly.mp4) · [技能接口](https://github.com/colorHur/panda-rua-lab/blob/main/recovery-rua/skills.py) · [多步规划](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-composer) · [自适应复测](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-adaptive)
 
 ## [Franka FR3 × π0.5](https://github.com/colorHur/fr3-pi05-deployment-lab)
 
