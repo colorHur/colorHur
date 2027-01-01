@@ -2,21 +2,24 @@
 
 哈尔滨工业大学 · 2029 届硕士研究生 · 寻找**具身智能算法与部署实习**
 
-我在 Franka FR3 真机上部署视觉语言动作模型，在 Panda 仿真中研究机器人如何从操作失败中恢复。两个项目都关注执行中的反馈。模型还在推理时，机械臂怎样保持动作连续？夹爪抓空后，机器人又该根据什么改变计划？
+我在 Franka FR3 真机上部署视觉语言动作模型，也在 Panda 仿真中研究机器人出错后怎么继续操作。两个项目里，我最关心的是同一个问题。**模型给出动作时，机械臂还来得及完成任务吗？**
 
-[机械臂技能规划与恢复](https://github.com/colorHur/panda-rua-lab) · [π0.5 真机部署](https://github.com/colorHur/fr3-pi05-deployment-lab) · [世界模型与决策](https://github.com/colorHur/world-model-lab)
+[机器人故障恢复与策略微调](https://github.com/colorHur/panda-rua-lab) · [π0.5 真机部署](https://github.com/colorHur/fr3-pi05-deployment-lab) · [世界模型与决策](https://github.com/colorHur/world-model-lab)
 
-## [Panda RUA Lab｜技能规划与故障恢复](https://github.com/colorHur/panda-rua-lab)
+## [Panda RUA Lab｜从抓空一次到重新规划](https://github.com/colorHur/panda-rua-lab)
 
-在 MuJoCo 和 robosuite 中，我用 Python 把抓取、侧推、重试和停止封装成四个技能。方孔件掉落时，Qwen3-0.6B 根据工件位置、上一动作和执行回执选择技能。控制器检查定位是否过期、路径是否可行，再执行动作。
+方孔件滑落后，机械臂按旧坐标重抓，又抓空了。我把这次失败写进执行回执，让控制器作废旧抓取点、回撤让出视野，用连续四帧双目图像重新定位。36 次掉件仿真中，20 秒内恢复率从 **52.8% 升到 86.1%**。换成能调用相同技能的固定规则，也能恢复 31 次。这个对照把收益定位到了[重抓机制](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-rua)。
 
-| 机器人遇到的问题 | 我做的改动与仿真结果 |
+**移动托盘多了一道难题。** 夹爪报警后，扫描、复位和重抓都要花时间。MuJoCo 和 robosuite 负责仿真，Qwen3-0.6B 根据空间记忆、执行回执和剩余时间选择技能，Python 控制器过滤失效指令。
+
+| 问题与源码 | 实验怎么做，结果如何 |
 |---|---|
-| [第一次重抓又抓空了](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-rua) | 作废旧抓取点，让机械臂回撤，用连续四帧双目图像重新定位。36 次掉件中，20 秒内恢复率从 **52.8% 升至 86.1%**。换成具备同样技能的固定规则也达到 86.1%。 |
-| [工具选择结果来得太晚](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-rtc) | 将技能推理与回撤并行，执行前过滤过期指令。请求延迟下限为 600 ms 时，24 次掉件的恢复率从 **41.7% 升至 79.2%**。 |
-| [分拣时夹爪报警，是否值得重抓？](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-belief) | 用 0.45 秒闭爪探测和贝叶斯滤波更新故障概率，再选择重抓、复位或求助。48 个任务中，发生空抓的任务占比从 **31.3% 降至 12.5%**，两组均按时完成 23 个任务。 |
+| [值得先测一下夹爪吗？](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-belief) | 用 0.45 秒闭爪探测更新贝叶斯故障概率。48 个任务中，出现空抓的占比从 **31.3% 降至 12.5%**。 |
+| [能从规划器学到什么？](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-7j/apprentice) | 用 937 条决策对末层 Q/V 和八技能输出头做 LoRA 微调。48 个故障起点共用超时回退规则，按时交付率从冻结模型的 **6.3% 升至 41.7%**。同场手写规则为 52.1%。 |
+| [换个起手动作会怎样？](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-7j/reward) | 固定后续规划器，从 528 个起点采集 2,112 条分支轨迹，用整次任务的回报优化首步。另测 144 个起点，监督模型按时完成 73 次，REINFORCE 完成 80 次，固定先扫描完成 85 次。 |
+| [推理更快，为什么交付率没变？](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-7j/graph_runner) | 按输入长度重放 CUDA Graph，技能提议延迟 P50 从 **90.08 ms 降至 18.39 ms**。逐一核对 72 个起点，12 次求助变成迟到，两组按时完成的仍是相同的 31 次。 |
 
-[装配演示](https://github.com/colorHur/panda-rua-lab/blob/main/panda-assembly/media/assembly.mp4) · [技能接口](https://github.com/colorHur/panda-rua-lab/blob/main/recovery-rua/skills.py) · [多步规划](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-composer) · [自适应复测](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-adaptive)
+[装配视频](https://github.com/colorHur/panda-rua-lab/blob/main/panda-assembly/media/assembly.mp4) · [技能接口](https://github.com/colorHur/panda-rua-lab/blob/main/recovery-rua/skills.py) · [多步规划](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-composer) · [异步推理](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-rtc) · [自适应复测](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-adaptive) · [六组实验复算](https://github.com/colorHur/panda-rua-lab/tree/main/recovery-7j/paired)
 
 ## [Franka FR3 × π0.5](https://github.com/colorHur/fr3-pi05-deployment-lab)
 
@@ -41,11 +44,11 @@
 | [PyTorch 训练模板](https://github.com/colorHur/pytorch-training-template) | 实现混合精度、梯度累积与断点续训，测量不同优化方法对显存峰值的影响。 |
 | [Diffusion LoRA](https://github.com/colorHur/diffusion-lora-lab) | 记录 Stable Diffusion 1.5 的低秩微调实验。 |
 
-## 技术栈
+## 项目技术栈
 
-- **模型与训练**　Python、PyTorch、Transformers、Diffusers、Flow Matching、Diffusion Policy、策略蒸馏
-- **智能体与规划**　Qwen3、语法约束解码、技能调用、空间记忆、贝叶斯滤波、在线重规划
-- **机器人与仿真**　ROS 2、OpenPI、LeRobot、MuJoCo、robosuite、Gymnasium
-- **部署与推理**　CUDA Graph、KV Cache、BF16、异步动作调度、Linux、Git
+- **训练与决策**　PyTorch、Transformers、Flow Matching、Diffusion Policy、LoRA、SFT、策略蒸馏、REINFORCE
+- **智能体与规划**　Qwen3、约束解码、技能调用、动作掩码、空间记忆、贝叶斯滤波、在线重规划
+- **机器人与仿真**　ROS 2、OpenPI、LeRobot、MuJoCo、robosuite、LIBERO
+- **工程与推理**　Python、C++、Linux、Git、CUDA Graph、KV Cache、BF16、异步动作调度
 
-欢迎在对应项目的 Issues 中交流实验复现、机器人部署、故障恢复和世界模型评测。
+欢迎在项目的 Issues 中交流实验复现与机器人部署。
